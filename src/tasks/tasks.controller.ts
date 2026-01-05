@@ -1,5 +1,8 @@
-import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param,UseGuards } from '@nestjs/common';
 import { TasksService } from './tasks.service'; // Importing the TasksService to handle business logic
+import { AuthGuard } from '../auth/auth/auth.guard'; // Importing AuthGuard to protect routes
+
+@UseGuards(AuthGuard) // Applying AuthGuard to protect all routes in this controller
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}// Injecting the TasksService to use its methods

@@ -1,12 +1,22 @@
-import { Module } from '@nestjs/common';// Module decorator to define a NestJS module
+// Install ConfigModule if not yet installed:
+// npm install @nestjs/config
+
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config'; // For environment variable management
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { TasksModule } from './tasks/tasks.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [AuthModule,TasksModule],// No external modules are imported into this root module
-  controllers: [AppController],// Registers the AppController to handle incoming requests
-  providers: [AppService],// Registers the AppService as a provider for dependency injection
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }), // Load .env globally
+    AuthModule,
+    TasksModule,
+    PrismaModule
+  ],
+  controllers: [AppController],
+  providers: [AppService],
 })
-export class AppModule {}  // Root module that ties together controllers and providers for the application
+export class AppModule {}

@@ -1,8 +1,18 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
-async function bootstrap() {//bootstrap function to initialize the application
+async function bootstrap() {
+  // Create NestJS application using the root AppModule
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  app.enableCors({ origin: 'http://localhost:5173', methods: 'GET,POST,PUT,DELETE', credentials: true, });
+
+  // Listen on port from environment or default to 3000
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
+
+  // Log the full URL where the app is running
+  console.log(`Application is running on: ${await app.getUrl()}`);
 }
-bootstrap();// Starts the NestJS application by creating an instance of the TasksModule and listening on the specified port (default is 3000)
+
+// Start the application
+bootstrap();

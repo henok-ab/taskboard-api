@@ -1,21 +1,28 @@
-import { Controller, Get, Post, Patch, Body, Param,UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param,UseGuards, Req, Delete } from '@nestjs/common';
 import { TasksService } from './tasks.service'; // Importing the TasksService to handle business logic
-import { AuthGuard } from '../auth/auth/auth.guard'; // Importing AuthGuard to protect routes
+import { JwtAuthGuard } from '../auth/auth/jwt-auth.guard';
 
-@UseGuards(AuthGuard) // Applying AuthGuard to protect all routes in this controller
+@UseGuards(JwtAuthGuard) // Applying JwtAuthGuard to protect all routes in this controller
 @Controller('tasks')
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}// Injecting the TasksService to use its methods
-@Get()
-  getTasks() {
-    return this.tasksService.findAll(); // Calls the findAll method from TasksService to get all tasks
+  constructor(private tasksService: TasksService) {}// Injecting the TasksService to use its methods
+ @Get()
+  findAll(@Req() req) {
+    return this.tasksService.findAll(req.user.id);
   }
-@Post()
-  createTask(@Body() task: { title: string }) {  //@Body() decorator to extract the task data from the request body
-    return this.tasksService.create(task); // Calls the create method from TasksService to add a new task
+
+  @Post()
+  create(@Body('title') title: string, @Req() req) {
+     console.log(title);     // "My first DB task"
+    console.log(req.user); // { id: 1, email: '
+    return this.tasksService.create(title, req.user.id);  }
+
+  @Patch(':id')
+  toggle(@Param('id') id: string, @Req() req) {
+    return this.tasksService.toggle(+id, req.user.id);
   }
-@Patch(':id')
-  toggleTask(@Param('id') id: string) {  //@Param() decorator to extract the task ID from the route parameter
-    return this.tasksService.toggle(id); // Calls the toggle method from TasksService to toggle the task's completed status
-  }
-}
+
+  @Delete(':id')
+  remove(@Param('id') id: string, @Req() req) {
+    return this.tasksService.remove(+id, req.user.id);
+  }}

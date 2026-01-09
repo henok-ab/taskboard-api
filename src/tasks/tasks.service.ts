@@ -1,32 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TasksService {
-    //fake data
-    private tasks = [
-        { id: '1', title: 'Learn nestjs', completed: false },
-        { id: '2', title: 'Understand State Management', completed: false }
-    ];
 
-    findAll() {
-        return this.tasks;
-    }
+    constructor(private  prismaService: PrismaService) {}// Injecting PrismaService to interact with the database
 
-    create(task: { title: string }) {// Accepts an object with a title property to create a new task
-        const newTask = {
-            id: (this.tasks.length + 1).toString(),
-            title: task.title,
-            completed: false
-        };
-        this.tasks.push(newTask);
-        return newTask;
-    }
 
-    toggle(id: string) {// Accepts a task ID to toggle its completed status
-        const task = this.tasks.find(t => t.id === id);// find() method to locate the task by its ID use callback function
-        if (task) {
-            task.completed = !task.completed;
-        }
-        return task;
-    }
+    findAll(userId: number) {
+  return this.prismaService.task.findMany({
+    where: { userId },
+  });
 }
+
+
+    create(title: string, userId: number) {
+  return this.prismaService.task.create({
+    
+    data: {
+      title,
+      userId,
+      completed: false,
+    },
+  });
+}
+
+
+  private async findOwnedTask(id: number, userId: number) {
+  const task = await this.prismaService.task.findFirst({
+    where: { id, userId },
+  });
+
+  if (!task) {
+    throw new NotFoundException('Task not found');
+  }
+
+  return task;
+}
+
+
+
+    async toggle(id: number, userId: number) {
+  const task = await this.findOwnedTask(id, userId);
+
+  return this.prismaService.task.update({
+    where: { id },
+    data: {
+      completed: !task.completed,
+    },
+  });
+}
+   async remove(id: number, userId: number) {
+  await this.findOwnedTask(id, userId);
+
+  return this.prismaService.task.delete({
+    where: { id },
+  });
+}
+
+
+
+
+    
+  }

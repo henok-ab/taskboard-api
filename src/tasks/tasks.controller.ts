@@ -24,5 +24,5 @@ export class TasksController {
 
   @Delete(':id')
   remove(@Param('id') id: string, @Req() req) {
-    return this.tasksService.remove(+id, req.user.id);
+    return this.tasksService.remove(+id, req.user.id); //
   }}
